@@ -1,57 +1,406 @@
-const categories = [
-  { title: 'Plumbing', icon: 'bi-wrench-adjustable', detail: 'Leaks, repairs & installs' },
-  { title: 'Electrical', icon: 'bi-lightning-charge', detail: 'Wiring, lighting & more' },
-  { title: 'Cleaning', icon: 'bi-stars', detail: 'A fresh start, every time' },
-  { title: 'Handyman', icon: 'bi-hammer', detail: 'The little jobs, handled' },
-  { title: 'Heating & AC', icon: 'bi-thermometer-half', detail: 'Comfort in every season' },
-  { title: 'Moving', icon: 'bi-box-seam', detail: 'Your next chapter, easier' },
-]
+import { Link } from "react-router-dom";
+import { useApi } from "../hooks/useApi.js";
+import { getApiError } from "../services/api.js";
+import { asList, getId, humanize, money } from "../utils/data.js";
+import servicePhoto from "../assets/fixit-service.png";
+import { EmptyState, ErrorState, LoadingState } from "./Feedback.jsx";
 
-const pros = [
-  { name: 'Marco Rivera', trade: 'Master plumber', rating: '4.98', reviews: '246', image: 'photo-1621905251189-08b45d6a269e', tag: 'Top rated' },
-  { name: 'Aisha Patel', trade: 'Residential electrician', rating: '4.96', reviews: '182', image: 'photo-1621905252507-b35492cc74b4', tag: 'Fast response' },
-  { name: 'Jordan Kim', trade: 'Home repair specialist', rating: '4.93', reviews: '138', image: 'photo-1504307651254-35680f356dfd', tag: 'Verified pro' },
-]
-
-export function StarRating() {
-  return <span aria-label="5 out of 5 stars">{Array.from({ length: 5 }, (_, index) => <i className="bi bi-star-fill" aria-hidden="true" key={index} />)}</span>
+function safeImageUrl(value) {
+  if (typeof value !== "string" || !value.trim()) return null;
+  try {
+    const url = new URL(value, window.location.origin);
+    return ["http:", "https:"].includes(url.protocol) ? url.toString() : null;
+  } catch {
+    return null;
+  }
 }
 
-const reviews = [
-  { quote: 'Our water heater gave out on a Sunday. FixIt found us a great plumber who was here in under an hour.', name: 'Megan R.', location: 'Austin, TX', initials: 'MR' },
-  { quote: 'Clear pricing, friendly service, and the job was done right the first time. Exactly what you hope for.', name: 'Daniel K.', location: 'Denver, CO', initials: 'DK' },
-  { quote: 'I booked a cleaner in minutes and finally got my weekend back. I’ll absolutely use FixIt again.', name: 'Sofia L.', location: 'Tampa, FL', initials: 'SL' },
-]
+export function StarRating({ rating = 0 }) {
+  const score = Math.max(0, Math.min(5, Number(rating) || 0));
+  return (
+    <span aria-label={`${score} out of 5 stars`}>
+      {Array.from({ length: 5 }, (_, index) => (
+        <i
+          className={`bi ${index < Math.round(score) ? "bi-star-fill" : "bi-star"}`}
+          aria-hidden="true"
+          key={index}
+        />
+      ))}
+    </span>
+  );
+}
 
 export function Categories() {
-  return <section className="section-pad categories-section" id="categories"><div className="container-xl"><div className="section-heading"><div><span className="eyebrow">HELP FOR EVERY HOME</span><h2>What can we help <span>fix?</span></h2></div><a className="text-link" href="#featured">Explore all services <i className="bi bi-arrow-right" aria-hidden="true" /></a></div><div className="row g-3 g-lg-4">{categories.map((item) => <div className="col-6 col-md-4 col-lg-2" key={item.title}><a className="category-tile" href="#featured"><span className="category-icon"><i className={`bi ${item.icon}`} aria-hidden="true" /></span><strong>{item.title}</strong><small>{item.detail}</small></a></div>)}</div></div></section>
+  const { data, error, isLoading, mutate } = useApi("/categories");
+  const categories = asList(data?.data, [
+    "categories",
+    "items",
+    "results",
+  ]).filter((item) => item.isActive !== false && item.active !== false);
+
+  return (
+    <section className="section-pad categories-section" id="categories">
+      <div className="container-xl">
+        <div className="section-heading">
+          <div>
+            <span className="eyebrow">HELP FOR EVERY HOME</span>
+            <h2>
+              What can we help <span>fix?</span>
+            </h2>
+          </div>
+          <Link className="text-link" to="/categories">
+            Explore categories{" "}
+            <i className="bi bi-arrow-right" aria-hidden="true" />
+          </Link>
+        </div>
+        {isLoading ? (
+          <LoadingState label="Loading available categories…" />
+        ) : error ? (
+          <ErrorState message={getApiError(error)} retry={mutate} />
+        ) : categories.length ? (
+          <div className="row g-3 g-lg-4">
+            {categories.slice(0, 6).map((item, index) => (
+              <div
+                className="col-6 col-md-4 col-lg-2"
+                key={getId(item) || item.name || index}
+              >
+                <Link
+                  className="category-tile"
+                  to={`/categories/${encodeURIComponent(getId(item))}`}
+                >
+                  <span className="category-icon">
+                    <i className="bi bi-grid" aria-hidden="true" />
+                  </span>
+                  <strong>{item.name || "Service category"}</strong>
+                  <small>
+                    {item.description || "Browse services in this category"}
+                  </small>
+                </Link>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <EmptyState
+            title="Categories are not available yet"
+            body="Active service categories will appear here when returned by FixIt."
+          />
+        )}
+      </div>
+    </section>
+  );
 }
 
-export function FeaturedPros({ serviceQuery = '' }) {
-  const normalizedQuery = serviceQuery.toLowerCase()
-  const matchingPros = normalizedQuery
-    ? pros.filter((pro) => `${pro.trade} ${pro.name}`.toLowerCase().includes(normalizedQuery) || (normalizedQuery.includes('handyman') && pro.trade.includes('repair')))
-    : pros
-  return <section className="section-pad featured-section" id="featured"><div className="container-xl"><div className="section-heading"><div><span className="eyebrow">GOOD PEOPLE. GREAT WORK.</span><h2>{serviceQuery ? `Pros for ${serviceQuery}` : <>Meet your neighborhood <span>pros</span></>}</h2></div><a className="text-link" href="#categories">Browse all pros <i className="bi bi-arrow-right" aria-hidden="true" /></a></div><div className="row g-4">{matchingPros.length ? matchingPros.map((pro) => <article className="col-md-6 col-lg-4" key={pro.name}><div className="pro-card"><div className="pro-photo" style={{ backgroundImage: `url(https://images.unsplash.com/${pro.image}?auto=format&fit=crop&w=900&q=85)` }} role="img" aria-label={`${pro.name}, ${pro.trade}`}><span className="pro-tag"><i className="bi bi-patch-check-fill" aria-hidden="true" /> {pro.tag}</span><button className="save-pro" aria-label={`Save ${pro.name}`}><i className="bi bi-heart" aria-hidden="true" /></button></div><div className="pro-info"><div className="d-flex justify-content-between align-items-start"><div><h3>{pro.name}</h3><p>{pro.trade}</p></div><span className="rating"><i className="bi bi-star-fill" aria-hidden="true" /> {pro.rating}</span></div><div className="pro-meta"><span><i className="bi bi-chat-square-text" aria-hidden="true" /> {pro.reviews} reviews</span><span><i className="bi bi-geo-alt" aria-hidden="true" /> Nearby</span></div><a className="btn btn-outline-dark-blue w-100" href="#join">View profile <i className="bi bi-arrow-right ms-1" aria-hidden="true" /></a></div></div></article>) : <p className="col-12 no-results">No featured pros match that service yet. Try plumbing, electrical, or handyman.</p>}</div></div></section>
+export function FeaturedPros() {
+  const { data, error, isLoading, mutate } = useApi("/services", {
+    limit: 3,
+    sort: "-averageRating",
+  });
+  const services = asList(data?.data, ["services", "items", "results"])
+    .filter(
+      (service) =>
+        service && typeof service === "object" && !Array.isArray(service),
+    )
+    .slice(0, 3);
+
+  return (
+    <section className="section-pad featured-section" id="featured">
+      <div className="container-xl">
+        <div className="section-heading">
+          <div>
+            <span className="eyebrow">LOCAL SERVICES</span>
+            <h2>
+              Find a pro for the <span>job.</span>
+            </h2>
+          </div>
+          <Link className="text-link" to="/services">
+            Browse all services{" "}
+            <i className="bi bi-arrow-right" aria-hidden="true" />
+          </Link>
+        </div>
+        {isLoading ? (
+          <LoadingState label="Loading available services…" />
+        ) : error ? (
+          <ErrorState message={getApiError(error)} retry={mutate} />
+        ) : services.length ? (
+          <div className="row g-4">
+            {services.map((service, index) => {
+              const id = getId(service);
+              const image = service.image || (Array.isArray(service.images)
+                ? service.images[0]
+                : null);
+              const imageUrl = safeImageUrl(
+                typeof image === "string" ? image : image?.url,
+              );
+              return (
+                <article className="col-md-6 col-lg-4" key={id || index}>
+                  <div className="pro-card">
+                    <div
+                      className={`pro-photo service-photo${imageUrl ? " has-image" : ""}`}
+                    >
+                      {imageUrl ? (
+                        <img
+                          src={imageUrl}
+                          alt={`${service.title || service.name || "Home service"} provided by FixIt`}
+                        />
+                      ) : (
+                        <i
+                          className="bi bi-tools service-placeholder-icon"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span className="pro-tag">
+                        {service.category?.name || "Home service"}
+                      </span>
+                    </div>
+                    <div className="pro-info">
+                      <div className="d-flex justify-content-between align-items-start">
+                        <div>
+                          <h3>
+                            {service.title || service.name || "Home service"}
+                          </h3>
+                          <p>
+                            {service.provider?.businessName ||
+                              service.provider?.name ||
+                              "Local professional"}
+                          </p>
+                        </div>
+                        {service.averageRating != null && (
+                          <span className="rating">
+                            <i className="bi bi-star-fill" aria-hidden="true" />{" "}
+                            {service.averageRating}
+                          </span>
+                        )}
+                      </div>
+                      <div className="pro-meta">
+                        <span>
+                          {money(
+                            service.basePrice,
+                            service.currency,
+                          )}
+                          {service.priceType
+                            ? ` · ${humanize(service.priceType)}`
+                            : ""}
+                        </span>
+                        <span>
+                          {service.provider?.isAvailable === false
+                            ? "Provider unavailable"
+                            : service.provider?.isAvailable === true
+                              ? "Available"
+                              : "Availability not provided"}
+                        </span>
+                      </div>
+                      <Link
+                        className="btn btn-outline-dark-blue w-100"
+                        to={`/services/${encodeURIComponent(id)}`}
+                      >
+                        View service{" "}
+                        <i
+                          className="bi bi-arrow-right ms-1"
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <EmptyState
+            title="No featured services yet"
+            body="Current public service listings will appear here when available."
+          />
+        )}
+      </div>
+    </section>
+  );
 }
 
 export function HowItWorks() {
   const steps = [
-    { icon: 'bi-search', title: 'Tell us what you need', body: 'Choose a service and share a few details. It takes less than a minute.' },
-    { icon: 'bi-person-check', title: 'Choose your pro', body: 'Compare trusted local professionals, reviews, and upfront estimates.' },
-    { icon: 'bi-house-check', title: 'Get it taken care of', body: 'Book a time that works for you and enjoy a job well done.' },
-  ]
-  return <section className="section-pad process-section" id="how-it-works"><div className="container-xl"><div className="center-heading"><span className="eyebrow">EASY AS 1, 2, DONE</span><h2>Getting it fixed feels <span>good.</span></h2><p>Good help is closer than you think.</p></div><div className="row g-4 process-grid">{steps.map((step, index) => <div className="col-md-4" key={step.title}><div className="process-step"><span className="step-icon"><i className={`bi ${step.icon}`} aria-hidden="true" /></span><span className="step-number">0{index + 1}</span><h3>{step.title}</h3><p>{step.body}</p></div></div>)}</div></div></section>
+    {
+      icon: "bi-search",
+      title: "Find a service",
+      body: "Browse active listings and compare the details that matter for your job.",
+    },
+    {
+      icon: "bi-calendar2-check",
+      title: "Request a time",
+      body: "Share your address and preferred schedule with the service provider.",
+    },
+    {
+      icon: "bi-house-check",
+      title: "Track the booking",
+      body: "Follow the status from your customer dashboard as the request progresses.",
+    },
+  ];
+
+  return (
+    <section className="section-pad process-section" id="how-it-works">
+      <div className="container-xl">
+        <div className="center-heading">
+          <span className="eyebrow">A CLEARER WAY TO BOOK</span>
+          <h2>
+            Getting it fixed feels <span>good.</span>
+          </h2>
+          <p>Browse, book, and follow progress from one place.</p>
+        </div>
+        <div className="row g-4 process-grid">
+          {steps.map((step, index) => (
+            <div className="col-md-4" key={step.title}>
+              <div className="process-step">
+                <span className="step-icon">
+                  <i className={`bi ${step.icon}`} aria-hidden="true" />
+                </span>
+                <span className="step-number">0{index + 1}</span>
+                <h3>{step.title}</h3>
+                <p>{step.body}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function WhyChoose() {
+  const benefits = [
+    [
+      "bi-card-checklist",
+      "Details before you request",
+      "Review the service description, price type, provider information, and service area first.",
+    ],
+    [
+      "bi-calendar-check",
+      "A clear booking timeline",
+      "Send a preferred date and time, then follow the booking status from your dashboard.",
+    ],
+    [
+      "bi-person-lock",
+      "Your own account view",
+      "Customer, provider, and admin actions are separated and protected by role-aware routes.",
+    ],
+  ];
+  return (
+    <section className="section-pad why-section">
+      <div className="container-xl">
+        <div className="center-heading">
+          <span className="eyebrow">DESIGNED AROUND THE JOB</span>
+          <h2>
+            Useful details. <span>Clear next steps.</span>
+          </h2>
+          <p>
+            What you see is grounded in the service information and booking data
+            returned by FixIt.
+          </p>
+        </div>
+        <div className="why-grid">
+          {benefits.map(([icon, title, body]) => (
+            <article className="why-card" key={title}>
+              <span className="category-icon">
+                <i className={`bi ${icon}`} aria-hidden="true" />
+              </span>
+              <h3>{title}</h3>
+              <p>{body}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
 }
 
 export function Roadside() {
-  return <section className="roadside-section" id="roadside"><div className="container-xl"><div className="roadside-panel"><div className="roadside-copy"><span className="eyebrow">HELP WHEN YOU NEED IT MOST</span><h2>Stranded? We’re already <span>on the way.</span></h2><p>Flat tire, dead battery, or an empty tank. Get dependable roadside help, wherever the road takes you.</p><a className="btn btn-light" href="#join">Get roadside help <i className="bi bi-arrow-up-right ms-2" aria-hidden="true" /></a><div className="roadside-note"><i className="bi bi-clock" aria-hidden="true" /> Available 24/7 in your area</div></div><div className="roadside-image" role="img" aria-label="Roadside assistance professional helping a driver"></div></div></div></section>
+  return (
+    <section className="roadside-section" id="roadside">
+      <div className="container-xl">
+        <div className="roadside-panel">
+          <div className="roadside-copy">
+            <span className="eyebrow">ONE PLACE FOR YOUR HOME</span>
+            <h2>
+              Make the next repair <span>easier.</span>
+            </h2>
+            <p>
+              Explore services currently listed by FixIt professionals and send
+              a booking request when you find the right fit.
+            </p>
+            <Link className="btn btn-light" to="/services">
+              Browse services{" "}
+              <i className="bi bi-arrow-up-right ms-2" aria-hidden="true" />
+            </Link>
+            <div className="roadside-note">
+              <i className="bi bi-info-circle" aria-hidden="true" />{" "}
+              Availability and details come from each listing.
+            </div>
+          </div>
+          <div className="roadside-image">
+            <img
+              src={servicePhoto}
+              alt="Home-service professional inspecting a kitchen sink"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
 }
 
 export function Reviews() {
-  return <section className="section-pad review-section"><div className="container-xl"><div className="section-heading"><div><span className="eyebrow">KIND WORDS, REAL HOMES</span><h2>It feels good to have it <span>handled.</span></h2></div><div className="review-score"><strong>4.9</strong><span><StarRating /><small>From 12,000+ happy customers</small></span></div></div><div className="row g-4">{reviews.map((review) => <article className="col-md-4" key={review.name}><div className="review-card"><div className="review-stars"><StarRating /></div><blockquote>“{review.quote}”</blockquote><div className="review-author"><span className="avatar">{review.initials}</span><span><strong>{review.name}</strong><small>{review.location}</small></span><i className="bi bi-patch-check-fill ms-auto" aria-label="Verified customer" /></div></div></article>)}</div></div></section>
+  return (
+    <section className="section-pad review-section">
+      <div className="container-xl">
+        <div className="section-heading">
+          <div>
+            <span className="eyebrow">CUSTOMER FEEDBACK</span>
+            <h2>
+              Reviews from real <span>bookings.</span>
+            </h2>
+          </div>
+          <p className="review-note">
+            Reviews are shown with the service details they belong to. Ratings
+            and comments are supplied by the FixIt API.
+          </p>
+        </div>
+        <div className="review-source">
+          <span className="review-source-icon">
+            <i className="bi bi-chat-square-text" aria-hidden="true" />
+          </span>
+          <div>
+            <strong>See feedback before you book</strong>
+            <p>
+              Open any service to view customer reviews returned for that
+              listing.
+            </p>
+          </div>
+          <Link className="text-link" to="/services">
+            Browse services{" "}
+            <i className="bi bi-arrow-right" aria-hidden="true" />
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
 }
 
 export function CallToAction() {
-  return <section className="section-pad cta-section" id="join"><div className="container-xl"><div className="cta-panel"><div><span className="eyebrow">YOUR NEXT FIX STARTS HERE</span><h2>Life’s busy. Let’s make home <span>easier.</span></h2><p>Book a trusted local pro today.</p></div><a className="btn btn-light btn-lg" href="#top">Find a pro <i className="bi bi-arrow-right ms-2" aria-hidden="true" /></a></div></div></section>
+  return (
+    <section className="section-pad cta-section" id="join">
+      <div className="container-xl">
+        <div className="cta-panel">
+          <div>
+            <span className="eyebrow">YOUR NEXT FIX STARTS HERE</span>
+            <h2>
+              Life’s busy. Let’s make home <span>easier.</span>
+            </h2>
+            <p>Find a service that fits your needs.</p>
+          </div>
+          <Link className="btn btn-light btn-lg" to="/services">
+            Find a pro{" "}
+            <i className="bi bi-arrow-right ms-2" aria-hidden="true" />
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
 }
