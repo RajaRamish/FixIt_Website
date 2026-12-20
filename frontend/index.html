@@ -4,8 +4,20 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f5f8fb" />
-    <meta name="description" content="Find trusted local pros for home repairs, cleaning, and roadside assistance with FixIt." />
-    <title>FixIt — Home’s better when it’s handled</title>
+    <meta name="description" content="Find trusted home-service professionals, browse current services, and manage bookings with FixIt." />
+    <script>
+      (() => {
+        try {
+          const preference = localStorage.getItem("fixit.theme") || "system";
+          const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          const resolved = preference === "system" ? (dark ? "dark" : "light") : preference;
+          document.documentElement.dataset.theme = ["light", "dark"].includes(resolved) ? resolved : "light";
+        } catch {
+          document.documentElement.dataset.theme = "light";
+        }
+      })();
+    </script>
+    <title>FixIt — Find Trusted Professionals</title>
   </head>
   <body>
     <div id="root"></div>
