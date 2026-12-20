@@ -2,8 +2,9 @@
 
 :root {
   font-family: 'DM Sans', sans-serif;
-  color: #13233f;
-  background: #f5f8fb;
+  color: var(--fixit-ink);
+  background: var(--fixit-paper);
+  color-scheme: light;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -15,6 +16,16 @@
   --fixit-muted: #637184;
   --fixit-paper: #f5f8fb;
   --fixit-white: #ffffff;
+  --fixit-footer: #13233f;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --fixit-blue: #8ab4ff;
+  --fixit-ink: #e8eef7;
+  --fixit-muted: #b2bfd0;
+  --fixit-paper: #111c2b;
+  --fixit-white: #1b2b40;
 }
 
 * { box-sizing: border-box; }
