@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { useApi } from "../hooks/useApi.js";
 import { getApiError } from "../services/api.js";
 import { asList, getId, humanize, money } from "../utils/data.js";
-import servicePhoto from "../assets/fixit-service.png";
+import servicePhoto from "../assets/fixit-service.webp";
 import { EmptyState, ErrorState, LoadingState } from "./Feedback.jsx";
 
 function safeImageUrl(value) {

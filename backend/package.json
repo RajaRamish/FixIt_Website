@@ -1,22 +1,28 @@
 {
-  "name": "backend",
+  "name": "fixit-backend",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "FixIt \u2013 Local Repair & Service Booking Platform (REST API)",
+  "main": "src/server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node src/server.js",
-    "dev": "nodemon src/server.js"
+    "dev": "nodemon src/server.js",
+    "seed:admin": "node src/seed/createAdmin.js",
+    "seed:categories": "node src/seed/seedCategories.js",
+    "test": "node --test --test-concurrency=1 \"tests/**/*.test.js\""
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^4.22.3",
+    "express-mongo-sanitize": "^2.2.0",
     "express-rate-limit": "^8.7.6",
     "express-validator": "^7.3.2",
     "helmet": "^9.0.0",

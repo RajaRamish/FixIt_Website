@@ -1,5 +1,5 @@
 import { useState } from "react";
-import heroImage from "../assets/fixit-hero.png";
+import heroImage from "../assets/fixit-hero.webp";
 
 const suggestions = ["Plumber", "Electrician", "Handyman"];
 
