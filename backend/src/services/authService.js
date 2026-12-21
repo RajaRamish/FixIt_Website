@@ -9,7 +9,6 @@ const { ROLES, PUBLIC_REGISTRATION_ROLES } = require('../constants/roles');
 const DUMMY_HASH = '$2b$12$oniunsMYKrfqPxwARGHL2ejxAjhegXxNdr1Rg.StnVe9.xvQ48Y6q';
 
 const PROFILE_FIELDS = ['name', 'phone', 'city', 'address', 'profileImage'];
-const PROFILE_FIELDS = ['name', 'phone', 'city', 'address'];
 
 const pick = (source, keys) =>
   keys.reduce((acc, key) => {
