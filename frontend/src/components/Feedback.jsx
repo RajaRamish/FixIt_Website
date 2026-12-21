@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 
 export function LoadingState({ label = "Loading FixIt data…" }) {
@@ -112,17 +113,39 @@ export function Pager({ page = 1, pages = 1, onChange }) {
 
 export function Field({ label, id, as = "input", error, ...props }) {
   const Element = as;
+  const { type, ...elementProps } = props;
+  const isPassword = as === "input" && type === "password";
+  const [passwordVisible, setPasswordVisible] = useState(false);
+  const inputType = isPassword && passwordVisible ? "text" : type;
+
   return (
-    <label className="form-field" htmlFor={id}>
-      <span>{label}</span>
-      <Element
-        className="form-control"
-        id={id}
-        name={id}
-        aria-invalid={Boolean(error)}
-        {...props}
-      />
+    <div className="form-field">
+      <label htmlFor={id}>{label}</label>
+      <div className={isPassword ? "field-control-wrap password-field" : "field-control-wrap"}>
+        <Element
+          className="form-control"
+          id={id}
+          name={id}
+          type={inputType}
+          aria-invalid={Boolean(error)}
+          {...elementProps}
+        />
+        {isPassword && (
+          <button
+            className="password-toggle"
+            type="button"
+            aria-label={`${passwordVisible ? "Hide" : "Show"} ${label.toLowerCase()}`}
+            aria-pressed={passwordVisible}
+            onClick={() => setPasswordVisible((visible) => !visible)}
+          >
+            <i
+              className={`bi ${passwordVisible ? "bi-eye-slash" : "bi-eye"}`}
+              aria-hidden="true"
+            />
+          </button>
+        )}
+      </div>
       {error && <small className="field-error">{error}</small>}
-    </label>
+    </div>
   );
 }

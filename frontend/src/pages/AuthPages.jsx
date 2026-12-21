@@ -3,6 +3,19 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth.js";
 import { Field } from "../components/Feedback.jsx";
 
+function getLoginDestination(from, role) {
+  const pathname = from?.pathname;
+  if (
+    typeof pathname === "string" &&
+    pathname.startsWith("/") &&
+    !pathname.startsWith("//") &&
+    !pathname.includes("\\")
+  ) {
+    return `${pathname}${from.search || ""}${from.hash || ""}`;
+  }
+  return `/${role}/dashboard`;
+}
+
 function AuthCard({ title, intro, children, footer }) {
   return (
     <main className="auth-page">
@@ -41,7 +54,7 @@ export function LoginPage() {
 
   useEffect(() => {
     if (user)
-      navigate(location.state?.from?.pathname || `/${user.role}/dashboard`, {
+      navigate(getLoginDestination(location.state?.from, user.role), {
         replace: true,
       });
   }, [user, navigate, location.state]);
@@ -53,7 +66,10 @@ export function LoginPage() {
     try {
       const authenticatedUser = await login(form);
       if (authenticatedUser)
-        navigate(`/${authenticatedUser.role}/dashboard`, { replace: true });
+        navigate(
+          getLoginDestination(location.state?.from, authenticatedUser.role),
+          { replace: true },
+        );
     } catch (requestError) {
       setError(requestError.message);
     } finally {
