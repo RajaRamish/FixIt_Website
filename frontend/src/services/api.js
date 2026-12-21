@@ -1,10 +1,13 @@
 import axios from "axios";
 
 const TOKEN_KEY = "fixit.access-token";
+const API_CONFIGURATION_ERROR =
+  "The FixIt API URL is not configured. Set VITE_API_BASE_URL for this deployment.";
+const configuredBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim();
 
 export const api = axios.create({
   baseURL:
-    import.meta.env.VITE_API_BASE_URL ||
+    configuredBaseUrl ||
     (import.meta.env.DEV ? "http://localhost:5000/api/v1" : undefined),
   headers: { Accept: "application/json" },
 });
@@ -19,6 +22,8 @@ export function setAccessToken(token) {
 }
 
 api.interceptors.request.use((config) => {
+  if (!configuredBaseUrl && !import.meta.env.DEV)
+    return Promise.reject(new Error(API_CONFIGURATION_ERROR));
   const token = getAccessToken();
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
@@ -43,6 +48,7 @@ export function unwrapResponse(response) {
 }
 
 export function getApiError(error) {
+  if (error?.message === API_CONFIGURATION_ERROR) return error.message;
   if (!error?.response)
     return "Unable to reach FixIt. Check your connection and try again.";
   const status = error.response.status;

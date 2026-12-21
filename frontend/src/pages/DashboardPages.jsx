@@ -5,7 +5,6 @@ import {
   useParams,
   useSearchParams,
 } from "react-router-dom";
-import { useSWRConfig } from "swr";
 import { useApi } from "../hooks/useApi.js";
 import { getApiError } from "../services/api.js";
 import { requestResource } from "../services/resourceService.js";
@@ -1935,18 +1934,17 @@ export function ProviderReviewsPage() {
 export function NotificationsPage() {
   const { user } = useAuth();
   const { data, error, isLoading, mutate } = useApi("/notifications");
+  const unreadCount = useApi("/notifications/unread-count");
   const stats = useApi(
     user?.role === "admin" ? "/admin/notifications/stats" : null,
   );
   const [actionError, setActionError] = useState("");
   const notifications = getItems(data, ["notifications", "items", "results"]);
-  const { mutate: mutateCache } = useSWRConfig();
   async function action(method, endpoint) {
     setActionError("");
     try {
       await requestResource(method, endpoint);
-      await mutate();
-      await mutateCache("/notifications/unread-count");
+      await Promise.all([mutate(), unreadCount.mutate()]);
     } catch (requestError) {
       setActionError(getApiError(requestError));
     }
