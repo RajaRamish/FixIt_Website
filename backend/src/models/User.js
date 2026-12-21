@@ -33,6 +33,7 @@ const userSchema = new mongoose.Schema(
     phone: { type: String, trim: true, maxlength: 20 },
     city: { type: String, trim: true, maxlength: 60 },
     address: { type: String, trim: true, maxlength: 200 },
+    profileImage: { type: String, trim: true, maxlength: 500 },
     isActive: { type: Boolean, default: true },
     passwordChangedAt: { type: Date },
     lastLoginAt: { type: Date },

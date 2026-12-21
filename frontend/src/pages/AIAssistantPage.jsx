@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth.js";
 import { useApi } from "../hooks/useApi.js";
 import { api, getApiError } from "../services/api.js";
 import { getId, humanize, money } from "../utils/data.js";
@@ -97,7 +98,23 @@ function AssistantMessage({ item, onRetry, retrying }) {
 
 export default function AIAssistantPage() {
   const status = useApi("/ai/status");
-  const [messages, setMessages] = useState([]);
+  const { user } = useAuth();
+  const storageKey = `fixit.chat.${getId(user)}`;
+  const [messages, setMessages] = useState(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(storageKey));
+      return Array.isArray(saved) ? saved.filter((item) => !item.error) : [];
+    } catch {
+      return [];
+    }
+  });
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify(messages.slice(-30)));
+    } catch {
+      // Chat still works without browser storage.
+    }
+  }, [messages, storageKey]);
   const [message, setMessage] = useState("");
   const [retryRequest, setRetryRequest] = useState(null);
   const [sending, setSending] = useState(false);
@@ -186,6 +203,14 @@ export default function AIAssistantPage() {
               <i className="bi bi-info-circle" aria-hidden="true" />
               Suggestions come from available listings. The assistant cannot create or change bookings.
             </div>
+            {messages.length > 0 && (
+              <button className="table-action" type="button" disabled={sending} onClick={() => setMessages([])}>
+                Clear chat
+              </button>
+            )}
+            {messages.length === 0 && ["My kitchen tap is leaking", "My AC is not cooling", "A socket has stopped working"].map((text) => (
+              <button className="table-action" type="button" key={text} onClick={() => setMessage(text)}>{text}</button>
+            ))}
             <div className="assistant-transcript" aria-live="polite" aria-relevant="additions text">
               {messages.length === 0 ? (
                 <EmptyState
@@ -214,6 +239,12 @@ export default function AIAssistantPage() {
                 rows={3}
                 placeholder="For example: my kitchen tap is leaking under the sink"
                 required
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                    event.preventDefault();
+                    event.currentTarget.form.requestSubmit();
+                  }
+                }}
               />
               <div className="assistant-compose-footer">
                 <span>{message.length}/{maxChars}</span>

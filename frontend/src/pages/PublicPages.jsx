@@ -57,16 +57,19 @@ function CardGrid({ items, type }) {
           : `/services/${encodeURIComponent(id)}`;
         return (
           <article className="market-card" key={id}>
-            <div className="market-card-icon">
-              <i
-                className={`bi ${isCategory ? "bi-grid" : "bi-tools"}`}
-                aria-hidden="true"
-              />
-            </div>
+            {!isCategory && safeImageUrl(item.image) ? (
+              <img className="market-card-photo" src={safeImageUrl(item.image)} alt={title} loading="lazy" />
+            ) : (
+              <div className="market-card-icon">
+                <i className={`bi ${isCategory ? "bi-grid" : "bi-tools"}`} aria-hidden="true" />
+              </div>
+            )}
             <div className="market-card-body">
+              {!isCategory && <small className="text-uppercase fw-bold">{item.category?.name}</small>}
               <h2>
                 <Link to={link}>{title}</Link>
               </h2>
+              {!isCategory && item.provider?.businessName && <strong className="small mb-2">{item.provider.businessName}</strong>}
               <p>
                 {item.description ||
                   item.shortDescription ||
@@ -79,6 +82,8 @@ function CardGrid({ items, type }) {
                     {money(item.basePrice, item.currency)}
                     {item.priceType ? ` · ${humanize(item.priceType)}` : ""}
                   </span>
+                  {item.estimatedDuration && <span>{item.estimatedDuration} min</span>}
+                  {item.provider?.isAvailable != null && <span>{item.provider.isAvailable ? "Available" : "Unavailable"}</span>}
                   {item.averageRating && (
                     <span>
                       <i className="bi bi-star-fill" aria-hidden="true" />{" "}
@@ -157,7 +162,8 @@ export function CategoryDetailsPage() {
   );
 }
 
-export function ServicesPage() {
+export function ServicesPage({ embedded = false }) {
+  const Wrapper = embedded ? "div" : "main";
   const [searchParams, setSearchParams] = useSearchParams();
   const [form, setForm] = useState(() =>
     Object.fromEntries(searchParams.entries()),
@@ -200,7 +206,7 @@ export function ServicesPage() {
   }
 
   return (
-    <main className="page-wrap container-xl">
+    <Wrapper className={embedded ? "" : "page-wrap container-xl"}>
       <PageIntro
         eyebrow="LOCAL SERVICES"
         title="Find the right pro"
@@ -233,16 +239,6 @@ export function ServicesPage() {
           )}
         </Field>
         <Field
-          label="Min price"
-          id="minPrice"
-          type="number"
-          min="0"
-          value={form.minPrice || ""}
-          onChange={(event) =>
-            setForm({ ...form, minPrice: event.target.value })
-          }
-        />
-        <Field
           label="Max price"
           id="maxPrice"
           type="number"
@@ -252,62 +248,6 @@ export function ServicesPage() {
             setForm({ ...form, maxPrice: event.target.value })
           }
         />
-        <Field
-          label="Price type"
-          id="priceType"
-          as="select"
-          value={form.priceType || ""}
-          onChange={(event) =>
-            setForm({ ...form, priceType: event.target.value })
-          }
-        >
-          <option value="">Any</option>
-          <option value="fixed">Fixed</option>
-          <option value="hourly">Hourly</option>
-          <option value="starting_from">Starting from</option>
-        </Field>
-        <Field
-          label="Provider ID"
-          id="provider"
-          value={form.provider || ""}
-          onChange={(event) =>
-            setForm({ ...form, provider: event.target.value })
-          }
-        />
-        <Field
-          label="Service area"
-          id="serviceArea"
-          value={form.serviceArea || ""}
-          onChange={(event) =>
-            setForm({ ...form, serviceArea: event.target.value })
-          }
-        />
-        <Field
-          label="Availability"
-          id="isAvailable"
-          as="select"
-          value={form.isAvailable || ""}
-          onChange={(event) =>
-            setForm({ ...form, isAvailable: event.target.value })
-          }
-        >
-          <option value="">Any</option>
-          <option value="true">Available</option>
-          <option value="false">Unavailable</option>
-        </Field>
-        <Field
-          label="Sort"
-          id="sort"
-          as="select"
-          value={form.sort || ""}
-          onChange={(event) => setForm({ ...form, sort: event.target.value })}
-        >
-          <option value="">Recommended</option>
-          <option value="basePrice">Price: low to high</option>
-          <option value="-basePrice">Price: high to low</option>
-          <option value="-averageRating">Highest rated</option>
-          <option value="-createdAt">Newest first</option>
-        </Field>
         <button className="btn btn-primary-blue filter-submit" type="submit">
           Apply filters
         </button>
@@ -340,7 +280,7 @@ export function ServicesPage() {
           </div>
         </>
       )}
-    </main>
+    </Wrapper>
   );
 }
 

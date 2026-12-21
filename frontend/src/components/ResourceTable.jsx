@@ -1,3 +1,4 @@
+import { StarRating } from "./HomeSections.jsx";
 import { Link } from "react-router-dom";
 import { displayDate, getId, money } from "../utils/data.js";
 import { EmptyState, StatusBadge } from "./Feedback.jsx";
@@ -6,6 +7,7 @@ function valueFor(item, field) {
   const value = field.path
     .split(".")
     .reduce((current, part) => current?.[part], item);
+  if (field.path === "rating" && value != null) return <StarRating rating={value} />;
   if (field.type === "status") return <StatusBadge status={value} />;
   if (field.type === "date") return displayDate(value);
   if (field.type === "money") return money(value, item.currency);

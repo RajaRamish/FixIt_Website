@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 
 export function LoadingState({ label = "Loading FixIt data…" }) {
@@ -110,18 +111,41 @@ export function Pager({ page = 1, pages = 1, onChange }) {
   );
 }
 
-export function Field({ label, id, as = "input", error, ...props }) {
+export function Field({ label, id, as = "input", error, type, onChange, ...props }) {
   const Element = as;
+  const [visible, setVisible] = useState(false);
+  const isPassword = type === "password";
+  const phone = type === "tel"
+    ? { inputMode: "tel", maxLength: 13, pattern: "(\\+92|0)3[0-9]{9}", title: "Use 03XXXXXXXXX or +923XXXXXXXXX", placeholder: "03001234567" }
+    : {};
+  function change(event) {
+    if (type === "tel") event.target.value = event.target.value.replace(/[^0-9+]/g, "");
+    onChange?.(event);
+  }
   return (
     <label className="form-field" htmlFor={id}>
-      <span>{label}</span>
-      <Element
-        className="form-control"
-        id={id}
-        name={id}
-        aria-invalid={Boolean(error)}
-        {...props}
-      />
+      <span>
+        {label}
+        {props.required && <span className="text-danger" aria-hidden="true"> *</span>}
+      </span>
+      <span className={isPassword ? "input-group" : undefined} style={isPassword ? { flexWrap: "nowrap" } : { display: "contents" }}>
+        <Element
+          className="form-control"
+          id={id}
+          name={id}
+          type={isPassword && visible ? "text" : type}
+          aria-invalid={Boolean(error)}
+          onChange={change}
+          {...phone}
+          {...props}
+        />
+        {isPassword && (
+          <button type="button" className="btn btn-outline-secondary" aria-label={visible ? "Hide password" : "Show password"}
+            aria-pressed={visible} onClick={() => setVisible(!visible)}>
+            <i className={`bi ${visible ? "bi-eye-slash" : "bi-eye"}`} aria-hidden="true" />
+          </button>
+        )}
+      </span>
       {error && <small className="field-error">{error}</small>}
     </label>
   );

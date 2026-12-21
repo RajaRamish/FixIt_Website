@@ -6,6 +6,7 @@ import Footer from "./Footer.jsx";
 const navigation = {
   customer: [
     ["Overview", "dashboard", "bi-grid-1x2"],
+    ["Services", "services", "bi-tools"],
     ["Bookings", "bookings", "bi-calendar2-check"],
     ["Profile", "profile", "bi-person"],
     ["Reviews", "reviews", "bi-star"],
@@ -48,7 +49,9 @@ export default function DashboardLayout() {
         <aside className="dashboard-sidebar">
           <div className="sidebar-user">
             <span className="provider-avatar">
-              <i className="bi bi-person" aria-hidden="true" />
+              {user?.profileImage
+                ? <img src={user.profileImage} alt="" className="w-100 h-100 rounded-circle" style={{ objectFit: "cover" }} />
+                : <i className="bi bi-person" aria-hidden="true" />}
             </span>
             <div>
               <strong>{displayName}</strong>

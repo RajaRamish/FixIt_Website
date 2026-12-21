@@ -535,3 +535,38 @@
   .page-intro-actions > * { flex: 1; text-align: center; }
   .review-source .text-link { margin-left: 0; }
 }
+
+.market-card { flex-direction: column; }
+.market-card-photo { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; }
+.market-card-meta { flex-wrap: wrap; gap: 6px 14px; }
+.star-input { border: 0; padding: 0; margin: 0; grid-column: 1 / -1; }
+.star-input legend { font-size: .875rem; font-weight: 700; }
+.star-input label { cursor: pointer; font-size: 1.8rem; padding-right: 6px; color: #f5a623; }
+.star-input label:focus-within { outline: 2px solid var(--fixit-blue); }
+.review-form > button[type="submit"] { margin-top: 20px; }
+[aria-label$="out of 5 stars"] { color: #f5a623; white-space: nowrap; }
+.form-field .input-group > .form-control { flex: 1 1 auto; width: 1%; min-width: 0; }
+
+:root[data-theme="dark"] { --fixit-paper: #0b1220; --fixit-white: #152033; --fixit-ink: #eef2ff; --fixit-muted: #a7b4cc; --fixit-blue: #7ea6ff; }
+:root[data-theme="dark"] :is(.form-control, .form-select) { background-color: #0f1a2c; color: var(--fixit-ink); border: 1px solid #3b4d6b; }
+:root[data-theme="dark"] .form-control::placeholder { color: #7f8da8; }
+:root[data-theme="dark"] .form-control:focus, :root[data-theme="dark"] .form-select:focus { border-color: var(--fixit-blue); box-shadow: 0 0 0 3px rgba(126,166,255,.25); }
+:root[data-theme="dark"] .input-group .btn { border-color: #3b4d6b; color: var(--fixit-ink); background: #1d2b44; }
+:root[data-theme="dark"] :is(.form-card, .dashboard-panel, .metric-card, .market-card) { border: 1px solid #2a3a56; }
+:root[data-theme="dark"] .bar-track { background: #263651; }
+:root[data-theme="dark"] .table { --bs-table-bg: transparent; --bs-table-color: var(--fixit-ink); }
+
+/* Keep every form's action button clear of the field above it. */
+form > :is(button, .btn, input[type="submit"]):not(:first-child),
+form > .form-grid + *,
+form > .form-grid ~ :is(button, .btn) { margin-top: 20px; }
+.input-group > .btn { border-color: var(--bs-border-color); }
+
+/* Phone: let the sidebar shrink so its menu scrolls inside itself. */
+@media (max-width: 767.98px) {
+  .dashboard-shell { grid-template-columns: minmax(0, 1fr); }
+  .dashboard-sidebar, .dashboard-nav, .sidebar-user { min-width: 0; max-width: 100%; }
+}
+
+/* Phone: the footer gutter was wider than the page padding. */
+@media (max-width: 767.98px) { .footer-main.row { --bs-gutter-x: 1.5rem; } }

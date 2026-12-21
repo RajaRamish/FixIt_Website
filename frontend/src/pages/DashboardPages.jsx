@@ -28,6 +28,8 @@ import {
   Pager,
   StatusBadge,
 } from "../components/Feedback.jsx";
+import { StarRating } from "../components/HomeSections.jsx";
+import ImageUpload from "../components/ImageUpload.jsx";
 import ResourceTable from "../components/ResourceTable.jsx";
 
 const REVIEW_EDIT_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
@@ -1219,7 +1221,7 @@ export function ProfilePage({ provider = false }) {
       }
     } else {
       try {
-        await updateCurrentUser({ name: payload.name, phone: payload.phone, city: payload.city, address: payload.address });
+        await updateCurrentUser({ name: payload.name, phone: payload.phone, city: payload.city, address: payload.address, profileImage: values.profileImage });
       } catch (requestError) {
         setSaveError(getApiError(requestError));
         setBusy(false);
@@ -1227,8 +1229,9 @@ export function ProfilePage({ provider = false }) {
       }
     }
     try {
+      if (provider) await updateCurrentUser({ profileImage: values.profileImage });
       await mutate();
-      if (!provider) await refreshUser();
+      await refreshUser();
       setForm(null);
       setNotice("Your profile was updated.");
     } catch (requestError) {
@@ -1258,6 +1261,7 @@ export function ProfilePage({ provider = false }) {
       />
       <form className="form-card" onSubmit={submit}>
         <div className="form-grid">
+          <ImageUpload label="Profile photo" value={values.profileImage} onChange={(url) => setForm({ ...values, profileImage: url })} />
           <Field label="Name" id="profile-name" required value={values.name} readOnly={provider}
             onChange={(event) => setForm({ ...values, name: event.target.value })} />
           <Field label="Email" id="profile-email" type="email" autoComplete="email" value={values.email} readOnly />
@@ -1271,8 +1275,6 @@ export function ProfilePage({ provider = false }) {
             <>
               <Field label="Business name" id="businessName" required maxLength="100" value={values.businessName}
                 onChange={(event) => setForm({ ...values, businessName: event.target.value })} />
-              <Field label="Profile image URL" id="profileImage" type="url" maxLength="500" value={values.profileImage}
-                onChange={(event) => setForm({ ...values, profileImage: event.target.value })} />
               <Field label="Experience (years)" id="experienceYears" type="number" min="0" max="60" step="1" value={values.experienceYears}
                 onChange={(event) => setForm({ ...values, experienceYears: event.target.value })} />
               <Field label="Service areas (comma separated)" id="serviceAreas" maxLength="600" value={values.serviceAreas}
@@ -1505,6 +1507,8 @@ export function ProviderServiceFormPage() {
       />
       <form className="form-card" onSubmit={submit}>
         <div className="form-grid">
+          <ImageUpload label="Main service photo" value={initial.image} onChange={(url) => setForm({ ...initial, image: url })} />
+          <ImageUpload label="More photos (up to 5)" max={5} value={initial.images} onChange={(urls) => setForm({ ...initial, images: urls })} />
           <Field
             label="Service title"
             id="title"
@@ -1589,30 +1593,6 @@ export function ProviderServiceFormPage() {
               setForm({ ...initial, estimatedDuration: event.target.value })
             }
           />
-          <Field
-            label="Main image URL (optional)"
-            id="image"
-            type="url"
-            value={initial.image}
-            onChange={(event) =>
-              setForm({ ...initial, image: event.target.value })
-            }
-          />
-          <Field
-            label="Image URLs (one per line)"
-            id="images"
-            as="textarea"
-            rows="3"
-            maxLength="2500"
-            value={initial.images}
-            onChange={(event) =>
-              setForm({ ...initial, images: event.target.value })
-            }
-          />
-          <small className="form-note form-wide">
-            The current backend accepts image URLs. File upload is not
-            available.
-          </small>
         </div>
         {saveError && (
           <p className="form-error" role="alert">
@@ -1728,21 +1708,16 @@ export function CustomerReviewsPage() {
         <form className="form-card review-form" onSubmit={submit}>
           <h2>Share your experience</h2>
           <div className="form-grid">
-            <Field
-              label="Rating"
-              id="rating"
-              as="select"
-              value={form.rating}
-              onChange={(event) =>
-                setForm({ ...form, rating: event.target.value })
-              }
-            >
-              {[5, 4, 3, 2, 1].map((rating) => (
-                <option value={rating} key={rating}>
-                  {rating} star{rating === 1 ? "" : "s"}
-                </option>
+            <fieldset className="star-input">
+              <legend>Rating</legend>
+              {[1, 2, 3, 4, 5].map((star) => (
+                <label key={star}>
+                  <input type="radio" name="rating" className="visually-hidden" value={star} aria-label={`${star} out of 5 stars`}
+                    checked={Number(form.rating) === star} onChange={() => setForm({ ...form, rating: String(star) })} />
+                  <i className={`bi ${star <= Number(form.rating) ? "bi-star-fill" : "bi-star"}`} aria-hidden="true" />
+                </label>
               ))}
-            </Field>
+            </fieldset>
             <Field
               label="Comment (optional)"
               id="comment"
@@ -1884,6 +1859,7 @@ export function ProviderReviewsPage() {
               <article className="metric-card">
                 <span>Average rating</span>
                 <strong>{average}</strong>
+                <StarRating rating={average} />
               </article>
             )}
             {total !== null && (
@@ -1899,7 +1875,7 @@ export function ProviderReviewsPage() {
               <div className="bar-chart">
                 {distributionEntries.map(([rating, count]) => (
                   <div className="bar-row" key={rating}>
-                    <span>{rating} stars</span>
+                    <span><StarRating rating={rating} /></span>
                     <div className="bar-track">
                       <span
                         style={{

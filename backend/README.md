@@ -165,3 +165,9 @@ AI errors add a `code` field (`AI_DISABLED`, `AI_NOT_CONFIGURED`, `AI_RATE_LIMIT
 - Back up MongoDB (Atlas continuous backups or scheduled dumps) and test restores.
 - Never run `npm test` against production: it only accepts `*_test` databases, but keep `TEST_MONGO_URI` separate anyway.
 - Notifications are in-app only; no e-mail / SMS / push provider is configured. Payments are not implemented (prices are reference prices).
+
+## Enabling the AI Assistant
+In `backend/.env` set `AI_ENABLED=true`, `AI_PROVIDER=openai-compatible`, `AI_API_KEY`, `AI_BASE_URL` and `AI_MODEL` (values from your provider), then restart the backend.
+
+## Running tests
+`npm test` needs MongoDB at `127.0.0.1:27017`, or set `TEST_MONGO_URI`. Some booking tests may need a replica set; verification used one.

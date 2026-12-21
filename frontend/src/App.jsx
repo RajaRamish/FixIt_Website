@@ -38,6 +38,7 @@ function dashboardRoutes(role) {
         <Route path="profile" element={profile} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="notifications" element={<NotificationsPage />} />
+        {role === "customer" && <Route path="services" element={<ServicesPage embedded />} />}
         {role === "customer" && <Route path="assistant" element={<AIAssistantPage />} />}
         <Route path="bookings" element={<RecordsPage path={`${prefix}/bookings`} />} />
         <Route path="bookings/:id" element={<BookingDetailPage />} />

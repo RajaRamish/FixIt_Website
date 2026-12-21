@@ -45,15 +45,6 @@ export default function Header() {
             <li className="nav-item">
               <Link
                 className="nav-link"
-                to="/services"
-                onClick={() => setMenuOpen(false)}
-              >
-                Services
-              </Link>
-            </li>
-            <li className="nav-item">
-              <Link
-                className="nav-link"
                 to={home ? "#how-it-works" : "/#how-it-works"}
                 onClick={() => setMenuOpen(false)}
               >
