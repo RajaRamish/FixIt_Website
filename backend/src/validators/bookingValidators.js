@@ -3,6 +3,7 @@ const { BOOKING_STATUS } = require('../constants/bookingStatus');
 const { isRealDate, isValidTime } = require('../utils/bookingTime');
 
 const PHONE_REGEX = /^(\+92|0)3\d{2}[\s-]?\d{7}$/;
+const PHONE_REGEX = /^\+?[0-9][0-9\s-]{8,18}[0-9]$/;
 const NAME_REGEX = /^[\p{L}\p{M}0-9 .'-]+$/u;
 const NO_HTML_REGEX = /^[^<>]*$/;
 

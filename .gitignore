@@ -1,10 +1,19 @@
-node_modules/
+# Environment variables
 .env
 .env.*
 !.env.example
+
+# Dependencies
+node_modules/
+
+# Build output
 dist/
 build/
-coverage/
-.DS_Store
+
+# Logs
 *.log
 Fixit_Website-Credencials.txt
+
+# OS files
+.DS_Store
+Thumbs.db

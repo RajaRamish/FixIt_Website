@@ -32,6 +32,7 @@ app.get('/uploads/:id', uploads.serveImage);
 app.use('/uploads', express.static(uploads.UPLOAD_DIR, {
   setHeaders: (res) => res.set('Cross-Origin-Resource-Policy', 'cross-origin'),
 }));
+app.use('/api/v1', routes);
 
 app.use(notFound);
 app.use(errorHandler);

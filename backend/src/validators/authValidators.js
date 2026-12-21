@@ -3,6 +3,7 @@ const { ROLES, PUBLIC_REGISTRATION_ROLES } = require('../constants/roles');
 
 const NAME_REGEX = /^[\p{L}\p{M}0-9 .'-]+$/u;
 const PHONE_REGEX = /^(\+92|0)3\d{2}[\s-]?\d{7}$/;
+const PHONE_REGEX = /^\+?[0-9][0-9\s-]{8,18}[0-9]$/;
 const NO_HTML_REGEX = /^[^<>]*$/;
 
 const passwordRules = (field, label = 'Password') =>
