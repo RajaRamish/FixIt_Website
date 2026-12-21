@@ -535,3 +535,170 @@
   .page-intro-actions > * { flex: 1; text-align: center; }
   .review-source .text-link { margin-left: 0; }
 }
+
+:root .form-control,
+:root .form-select,
+:root input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='submit']):not([type='button']):not([type='reset']),
+:root textarea,
+:root select {
+  border-color: var(--fixit-control-border);
+  background-color: var(--fixit-control);
+  color: var(--fixit-ink);
+  color-scheme: inherit;
+}
+
+:root input::placeholder,
+:root textarea::placeholder,
+:root .form-control::placeholder {
+  color: var(--fixit-control-placeholder);
+  opacity: 1;
+}
+
+:root option {
+  background-color: var(--fixit-control);
+  color: var(--fixit-ink);
+}
+
+:root .form-control:focus,
+:root .form-select:focus,
+:root input:not([type='checkbox']):not([type='radio']):focus,
+:root textarea:focus,
+:root select:focus {
+  border-color: var(--fixit-blue);
+  box-shadow: 0 0 0 3px var(--fixit-focus-ring);
+}
+
+:root .service-search input,
+:root .search-control input {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+:root .service-search,
+:root .search-control {
+  border-color: var(--fixit-control-border);
+}
+
+:root .service-search:focus-within,
+:root .search-control:focus-within {
+  border-color: var(--fixit-blue);
+  box-shadow: 0 0 0 3px var(--fixit-focus-ring);
+}
+
+:root .form-field {
+  color: var(--fixit-ink);
+  font-size: .875rem;
+}
+
+:root .form-field > label {
+  color: var(--fixit-ink);
+  font-size: inherit;
+  font-weight: 700;
+}
+
+:root .form-field .form-control,
+:root .form-field .form-select {
+  min-height: 44px;
+  border-color: var(--fixit-control-border);
+  background-color: var(--fixit-control);
+  color: var(--fixit-ink);
+  font-size: .9rem;
+}
+
+:root .form-field textarea.form-control {
+  min-height: 100px;
+}
+
+:root .form-field input[type='checkbox'],
+:root .form-field input[type='radio'],
+:root .category-check input,
+:root .availability-field input {
+  accent-color: var(--fixit-blue);
+}
+
+:root input[aria-invalid='true'],
+:root textarea[aria-invalid='true'],
+:root select[aria-invalid='true'],
+:root .is-invalid {
+  border-color: var(--fixit-danger);
+}
+
+:root input[aria-invalid='true']:focus,
+:root textarea[aria-invalid='true']:focus,
+:root select[aria-invalid='true']:focus,
+:root .is-invalid:focus {
+  box-shadow: 0 0 0 3px var(--fixit-danger-bg);
+}
+
+:root .field-error,
+:root .invalid-feedback {
+  color: var(--fixit-danger);
+  font-size: .875rem;
+  line-height: 1.45;
+}
+
+:root .form-error {
+  padding: 12px 14px;
+  border: 1px solid var(--fixit-danger);
+  border-radius: 8px;
+  background: var(--fixit-danger-bg);
+  color: var(--fixit-danger);
+  line-height: 1.45;
+}
+
+:root .theme-picker select,
+:root .status-filter select,
+:root .search-control input,
+:root .category-check {
+  font-size: .875rem;
+}
+
+:root .password-field {
+  position: relative;
+  width: 100%;
+}
+
+:root .password-field .form-control {
+  padding-right: 48px;
+}
+
+:root .password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  transform: translateY(-50%);
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fixit-muted);
+}
+
+:root .password-toggle:hover {
+  background: var(--fixit-paper);
+  color: var(--fixit-ink);
+}
+
+:root button:disabled,
+:root input:disabled,
+:root textarea:disabled,
+:root select:disabled,
+:root .form-control:disabled,
+:root .form-select:disabled {
+  cursor: not-allowed;
+  opacity: .62;
+}
+
+:root :is(a, button, input, textarea, select, [role='button']):focus-visible {
+  outline: 3px solid var(--fixit-blue);
+  outline-offset: 2px;
+}
+
+:root input[type='checkbox']:focus-visible,
+:root input[type='radio']:focus-visible {
+  outline-offset: 3px;
+}

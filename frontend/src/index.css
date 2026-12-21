@@ -17,6 +17,12 @@
   --fixit-paper: #f5f8fb;
   --fixit-white: #ffffff;
   --fixit-footer: #13233f;
+  --fixit-control: #ffffff;
+  --fixit-control-border: #66778d;
+  --fixit-control-placeholder: #58687b;
+  --fixit-focus-ring: rgba(33, 98, 213, .24);
+  --fixit-danger: #b42318;
+  --fixit-danger-bg: #fef2f2;
 }
 
 :root[data-theme="dark"] {
@@ -26,6 +32,12 @@
   --fixit-muted: #b2bfd0;
   --fixit-paper: #111c2b;
   --fixit-white: #1b2b40;
+  --fixit-control: #263951;
+  --fixit-control-border: #7189a5;
+  --fixit-control-placeholder: #bdc9d8;
+  --fixit-focus-ring: rgba(138, 180, 255, .38);
+  --fixit-danger: #ffaaa8;
+  --fixit-danger-bg: #3a2229;
 }
 
 * { box-sizing: border-box; }
